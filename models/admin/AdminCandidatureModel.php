@@ -36,7 +36,7 @@ class AdminCandidatureModel
         }
 
         $documents = $this->pdo->prepare(
-            'SELECT type, nom_original, chemin, type_mime, taille
+            'SELECT id, type, nom_original, chemin, type_mime, taille
              FROM documents_candidatures WHERE candidature_id = :id ORDER BY created_at ASC, id ASC',
         );
         $documents->execute(['id' => $id]);
@@ -62,8 +62,10 @@ class AdminCandidatureModel
                     o.titre AS offre_titre,
                     MAX(CASE WHEN doc.type = 'cv' THEN doc.chemin END) AS cv_chemin,
                     MAX(CASE WHEN doc.type = 'cv' THEN doc.nom_original END) AS cv_nom,
+                    MAX(CASE WHEN doc.type = 'cv' THEN doc.id END) AS cv_id,
                     MAX(CASE WHEN doc.type = 'lettre_motivation' THEN doc.chemin END) AS lm_chemin,
-                    MAX(CASE WHEN doc.type = 'lettre_motivation' THEN doc.nom_original END) AS lm_nom
+                    MAX(CASE WHEN doc.type = 'lettre_motivation' THEN doc.nom_original END) AS lm_nom,
+                    MAX(CASE WHEN doc.type = 'lettre_motivation' THEN doc.id END) AS lm_id
              FROM candidatures c
              INNER JOIN candidats cand ON cand.id = c.candidat_id
              LEFT JOIN offres o ON o.id = c.offre_id

@@ -5,13 +5,35 @@ ob_start();
 // Initialisation des sessions sécurisées pour l'espace Admin
 session_start([
     'cookie_lifetime' => 86400, // La session reste active pendant 24 heures (86400 secondes)
-    'cookie_secure' => true, // Mettez à 'true' plus tard quand le site aura un certificat HTTPS
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
     'cookie_httponly' => true, // Sécurité majeure : interdit à JavaScript d'accéder au cookie de session (bloque le vol de session)
     'cookie_samesite' => 'Lax', // Protection contre les attaques CSRF (les formulaires falsifiés provenant d'autres sites)
 ]);
 
 // Inclusion de la connexion BDD (qui inclut déjà l'autoloader Composer)
 require_once __DIR__ . '/../config/bdd.php';
+
+// =========================================
+// ROUTEUR POUR LES ACTIONS (API)
+// =========================================
+// Ce bloc gère les requêtes asynchrones (comme l'envoi de formulaire de la page de contact)
+// qui ne nécessitent pas d'afficher une page complète.
+if (isset($_GET['action'])) {
+    $action = $_GET['action'];
+    switch ($action) {
+        case 'send':
+            // Charge le contrôleur de contact
+            require_once __DIR__ .
+                '/../controllers/custom/ContactController.php';
+            $controller = new ContactController();
+            $controller->send(); // Exécute la méthode d'envoi
+            exit(); // Arrête le script ici, car c'est une réponse API (JSON)
+    }
+}
+
+// =========================================
+// ROUTEUR POUR LES PAGES
+// =========================================
 
 // Récupération et nettoyage du paramètre de page demandé (Ex: index.php?page=offres)
 $page = isset($_GET['page']) ? trim(strtolower($_GET['page'])) : 'accueil';

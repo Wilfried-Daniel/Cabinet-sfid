@@ -76,11 +76,12 @@ $domaines = [
                             $candidature['documents']
                             as $document
                         ): ?>
-                            <li><a class="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100" href="index.php?page=download&id=<?= htmlspecialchars(
-                                $document['id'],
-                                ENT_QUOTES,
-                                'UTF-8',
-                            ) ?>" target="_blank" rel="noopener"><?= htmlspecialchars(
+                            <?php if (isset($document['id'])): ?>
+                                <li><a class="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100" href="index.php?page=download&id=<?= htmlspecialchars(
+                                    $document['id'],
+                                    ENT_QUOTES,
+                                    'UTF-8',
+                                ) ?>" target="_blank" rel="noopener"><?= htmlspecialchars(
     $document['type'] === 'cv' ? 'CV' : 'Lettre de motivation',
     ENT_QUOTES,
     'UTF-8',
@@ -89,6 +90,7 @@ $domaines = [
      ENT_QUOTES,
      'UTF-8',
  ) ?></a></li>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>

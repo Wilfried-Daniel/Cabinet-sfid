@@ -67,19 +67,36 @@
 
         <!-- Colonne droite : formulaire -->
         <div class="bg-white/10 border border-slate-700/40 rounded-2xl p-8" data-aos="fade-left" data-aos-duration="1500">
-            <form id="contact-form" class="font-jakarta space-y-6">
+            <!-- Zone d'affichage des messages de succès ou d'erreur -->
+            <?php if (isset($_SESSION['form_feedback'])): ?>
+                <div class="flex items-start gap-3 p-4 mb-6 text-sm rounded-xl border shadow-lg shadow-black/10 <?php echo $_SESSION[
+                    'form_feedback'
+                ]['success']
+                    ? 'text-emerald-100 bg-emerald-500/10 border-emerald-400/30'
+                    : 'text-rose-100 bg-rose-500/10 border-rose-400/30'; ?>" role="alert">
+                    <span class="mt-0.5 text-base leading-none <?php echo $_SESSION['form_feedback']['success'] ? 'text-emerald-300' : 'text-rose-300'; ?>" aria-hidden="true">
+                        <?php echo $_SESSION['form_feedback']['success'] ? '✓' : '!'; ?>
+                    </span>
+                    <p class="leading-relaxed"><?php echo htmlspecialchars($_SESSION['form_feedback']['message'], ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+                <?php unset($_SESSION['form_feedback']);
+                // On nettoie le message pour ne pas l'afficher à nouveau
+                ?>
+            <?php endif; ?>
+
+            <form id="contact-form" action="index.php?action=send" method="POST" class="font-jakarta space-y-6">
 
                 <!-- NOM ET TEL -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
                         <label class="block font-bold text-xs tracking-widest text-white mb-2">NOM COMPLET *</label>
-                        <input type="text" id="fullname" placeholder="Kouadio N'Guessan"
+                        <input type="text" id="fullname" name="fullname" placeholder="Kouadio N'Guessan"
                             class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50" required>
                         <p id="msg-fullname" class="text-xs mt-1.5 hidden"></p>
                     </div>
                     <div>
                         <label class="block text-xs tracking-widest font-bold text-white mb-2">TÉLÉPHONE *</label>
-                        <input type="tel" id="phone" placeholder="+225 07 00 00 00 00"
+                        <input type="tel" id="phone" name="phone" placeholder="+225 07 00 00 00 00"
                             class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50" required>
                         <p id="msg-phone" class="text-xs mt-1.5 hidden"></p>
                     </div>
@@ -88,7 +105,7 @@
                 <!-- EMAIL -->
                 <div>
                     <label class="block text-xs tracking-widest font-bold text-white mb-2">EMAIL *</label>
-                    <input type="email" id="email" placeholder="vous@entreprise.ci"
+                    <input type="email" id="email" name="email" placeholder="vous@entreprise.ci"
                         class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50" required>
                     <p id="msg-email" class="text-xs mt-1.5 hidden"></p>
                 </div>
@@ -96,8 +113,8 @@
                 <!-- SERVICE CONCERNE -->
                 <div>
                     <label class="block text-xs tracking-widest font-bold text-white mb-2">SERVICE CONCERNÉ *</label>
-                    <select id="service" class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50" required>
-                        <option disabled selected class="bg-slate-500 text-slate-300">-- Sélectionnez un service --</option>
+                    <select id="service" name="service" class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50" required>
+                        <option value="" disabled selected class="bg-slate-500 text-slate-300">-- Sélectionnez un service --</option>
                         <option class="bg-slate-500 text-slate-300">Création d'entreprise</option>
                         <option class="bg-slate-500 text-slate-300">Conseil juridique / social</option>
                         <option class="bg-slate-500 text-slate-300">Conseil fiscal</option>
@@ -112,7 +129,7 @@
                 <!-- MESSAGE -->
                 <div>
                     <label class="block text-xs tracking-widest font-bold text-white mb-2">VOTRE MESSAGE *</label>
-                    <textarea id="message" rows="9" placeholder="Décrivez votre projet ou votre besoin..."
+                    <textarea id="message" name="message" rows="9" placeholder="Décrivez votre projet ou votre besoin..."
                         class="w-full bg-blue-300/10 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-blue-500/50" required></textarea>
                     <p id="msg-message" class="text-xs mt-1.5 hidden"></p>
                 </div>
@@ -131,4 +148,3 @@
         </div>
     </div>
 </section>
-

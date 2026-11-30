@@ -1,6 +1,5 @@
 <?php
 
-// Démarre la session pour vérifier l'authentification
 session_start();
 
 // 1. Vérification de l'authentification de l'administrateur

@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
         service: {
             input: document.getElementById("service"),
             msg: document.getElementById("msg-service"),
-            validate: val => val !== "" ? null : "Veuillez sélectionner un service dans la liste."
+            validate: val => val.trim() !== "" ? null : "Veuillez sélectionner un service dans la liste."
         },
         message: {
             input: document.getElementById("message"),
@@ -99,5 +99,21 @@ document.addEventListener("DOMContentLoaded", () => {
             validateField(key);
             checkOverallForm();
         });
+    });
+
+    // Gérer la soumission du formulaire
+    form.addEventListener("submit", (e) => {
+        let isFormValid = true;
+        Object.keys(fields).forEach(key => {
+            touched[key] = true; // Marquer tous les champs comme "touchés" pour afficher les erreurs
+            if (!validateField(key)) {
+                isFormValid = false;
+            }
+        });
+
+        if (!isFormValid) {
+            e.preventDefault(); // Empêche la soumission du formulaire si la validation échoue
+        }
+        // Si le formulaire est valide, la soumission se poursuit normalement via la méthode et l'action du formulaire HTML.
     });
 });
