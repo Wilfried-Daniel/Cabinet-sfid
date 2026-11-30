@@ -5,7 +5,7 @@ ob_start();
 // Initialisation des sessions sécurisées pour l'espace Admin
 session_start([
     'cookie_lifetime' => 86400, // La session reste active pendant 24 heures (86400 secondes)
-    'cookie_secure' => false, // Mettez à 'true' plus tard quand le site aura un certificat HTTPS
+    'cookie_secure' => true, // Mettez à 'true' plus tard quand le site aura un certificat HTTPS
     'cookie_httponly' => true, // Sécurité majeure : interdit à JavaScript d'accéder au cookie de session (bloque le vol de session)
     'cookie_samesite' => 'Lax', // Protection contre les attaques CSRF (les formulaires falsifiés provenant d'autres sites)
 ]);
@@ -21,8 +21,10 @@ $pages_publiques = [
     // CUSTOMS
     'accueil' => __DIR__ . '/../views/customs/pages/accueil.php',
     'contact' => __DIR__ . '/../views/customs/pages/contact.php',
-    'politique-confidentialite' => __DIR__ . '/../views/customs/pages/politique-confidentialite.php',
-    'offres' => __DIR__ . '/../controllers/custom/CandidatureSpontaneeController.php',
+    'politique-confidentialite' =>
+        __DIR__ . '/../views/customs/pages/politique-confidentialite.php',
+    'offres' =>
+        __DIR__ . '/../controllers/custom/CandidatureSpontaneeController.php',
     // 'offres' => __DIR__ . '/../views/customs/pages/offre.php',
     // 'detail-offre'  => __DIR__ . '/../views/customs/pages/detail-offre.php',
     'services' => __DIR__ . '/../views/customs/pages/services.php',
@@ -33,14 +35,20 @@ $pages_publiques = [
     // C'est le contrôleur qui s'occupera d'afficher la vue à la fin.
     'login' => __DIR__ . '/../controllers/admin/LoginController.php',
     'logout' => __DIR__ . '/../controllers/admin/LogoutController.php',
-    'spontanee'     => __DIR__ . '/../controllers/admin/AdminSpontaneeController.php',
-    'admin-candidature-detail' => __DIR__ . '/../controllers/admin/AdminCandidatureDetailController.php',
+    'spontanee' =>
+        __DIR__ . '/../controllers/admin/AdminSpontaneeController.php',
+    'admin-candidature-detail' =>
+        __DIR__ . '/../controllers/admin/AdminCandidatureDetailController.php',
+    'download' => __DIR__ . '/../controllers/admin/DownloadController.php',
 
     // vues
-    'dashboard' => __DIR__ . '/../controllers/admin/AdminDashboardController.php',
-    'candidatures' => __DIR__ . '/../controllers/admin/AdminCandidaturesController.php',
+    'dashboard' =>
+        __DIR__ . '/../controllers/admin/AdminDashboardController.php',
+    'candidatures' =>
+        __DIR__ . '/../controllers/admin/AdminCandidaturesController.php',
     // 'spontanee' => __DIR__ . '/../views/admin/dashboard/spontanee.php',
-    'ajouter-offre' => __DIR__ . '/../controllers/admin/AdminOffreController.php',
+    'ajouter-offre' =>
+        __DIR__ . '/../controllers/admin/AdminOffreController.php',
     'profil' => __DIR__ . '/../controllers/admin/AdminProfilController.php',
 ];
 
@@ -51,7 +59,15 @@ if (!array_key_exists($page, $pages_publiques)) {
 }
 
 // Protection de l'espace d'administration
-$pages_admin = ['dashboard', 'candidatures', 'spontanee', 'admin-candidature-detail', 'ajouter-offre', 'profil'];
+$pages_admin = [
+    'dashboard',
+    'candidatures',
+    'spontanee',
+    'admin-candidature-detail',
+    'ajouter-offre',
+    'profil',
+    'download',
+];
 // Si la page demandée fait partie de l'espace admin, on vérifie si l'admin s'est connecté (grâce à la session).
 // Si NON on refuse l'accès et on le renvoie sur la page de connexion
 if (in_array($page, $pages_admin)) {
@@ -72,6 +88,7 @@ $pages_sans_gabarit = [
     'admin-candidature-detail',
     'ajouter-offre',
     'profil',
+    'download',
 ];
 $afficher_gabarit = !in_array($page, $pages_sans_gabarit);
 

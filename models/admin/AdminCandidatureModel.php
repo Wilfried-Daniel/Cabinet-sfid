@@ -2,19 +2,21 @@
 
 class AdminCandidatureModel
 {
-    public function __construct(private PDO $pdo)
-    {
-    }
+    public function __construct(private PDO $pdo) {}
 
     public function getTotalOffres(): int
     {
-        $statement = $this->pdo->query("SELECT COUNT(*) FROM candidatures WHERE type = 'offre'");
+        $statement = $this->pdo->query(
+            "SELECT COUNT(*) FROM candidatures WHERE type = 'offre'",
+        );
         return (int) $statement->fetchColumn();
     }
 
     public function getTotalSpontanees(): int
     {
-        $statement = $this->pdo->query("SELECT COUNT(*) FROM candidatures WHERE type = 'spontanee'");
+        $statement = $this->pdo->query(
+            "SELECT COUNT(*) FROM candidatures WHERE type = 'spontanee'",
+        );
         return (int) $statement->fetchColumn();
     }
 
@@ -25,7 +27,7 @@ class AdminCandidatureModel
                     cand.nom_complet, cand.email, cand.telephone
              FROM candidatures c
              INNER JOIN candidats cand ON cand.id = c.candidat_id
-             WHERE c.id = :id AND c.type = 'spontanee' LIMIT 1"
+             WHERE c.id = :id AND c.type = 'spontanee' LIMIT 1",
         );
         $statement->execute(['id' => $id]);
         $candidature = $statement->fetch(PDO::FETCH_ASSOC);
@@ -35,11 +37,21 @@ class AdminCandidatureModel
 
         $documents = $this->pdo->prepare(
             'SELECT type, nom_original, chemin, type_mime, taille
-             FROM documents_candidatures WHERE candidature_id = :id ORDER BY created_at ASC, id ASC'
+             FROM documents_candidatures WHERE candidature_id = :id ORDER BY created_at ASC, id ASC',
         );
         $documents->execute(['id' => $id]);
         $candidature['documents'] = $documents->fetchAll(PDO::FETCH_ASSOC);
         return $candidature;
+    }
+
+    public function getDocumentById(int $id): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT * FROM documents_candidatures WHERE id = :id',
+        );
+        $statement->execute(['id' => $id]);
+        $document = $statement->fetch(PDO::FETCH_ASSOC);
+        return $document ?: null;
     }
 
     public function getCandidaturesOffres(int $limit, int $offset): array
@@ -60,7 +72,7 @@ class AdminCandidatureModel
              GROUP BY c.id, c.message, c.date_candidature, c.poste,
                       cand.nom_complet, cand.email, cand.telephone, o.titre
              ORDER BY c.date_candidature DESC, c.id DESC
-             LIMIT :limit OFFSET :offset"
+             LIMIT :limit OFFSET :offset",
         );
         $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, PDO::PARAM_INT);

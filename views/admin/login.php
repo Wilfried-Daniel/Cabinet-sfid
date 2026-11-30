@@ -51,6 +51,9 @@
                 <?php endif; ?>
 
                 <form method="post" action="" autocomplete="on" aria-labelledby="login-title">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(
+                        $_SESSION['csrf_token'],
+                    ) ?>">
                     <div>
                         <label class="mb-2 block text-sm font-bold" for="email">Adresse e-mail</label>
                         <div class="relative">
@@ -58,7 +61,11 @@
                                 <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                                 <path d="m3 7 9 6 9-6"></path>
                             </svg>
-                            <input class="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50 py-0 pr-12 pl-12 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@cabinet-sfid.com" <?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?> required>
+                            <input class="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50 py-0 pr-12 pl-12 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@cabinet-sfid.com" <?php echo isset(
+                                $_POST['email'],
+                            )
+                                ? htmlspecialchars($_POST['email'])
+                                : ''; ?> required>
                         </div>
                     </div>
 
@@ -79,12 +86,13 @@
                         </div>
                     </div>
 
-                    <button class="mt-8 flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-violet-300 font-bold text-[#111c33] shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:bg-violet-200 hover:shadow-xl focus:ring-4 focus:ring-violet-300/50 focus:outline-none" type="submit">
+                    <button id="submit-button" class="mt-8 flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-violet-300 font-bold text-[#111c33] shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:bg-violet-200 hover:shadow-xl focus:ring-4 focus:ring-violet-300/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50" type="submit">
                         Se connecter
                         <svg class="size-4.5 transition hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"></path>
                         </svg>
                     </button>
+                    <div id="countdown-timer" class="mt-4 text-center font-medium text-rose-600"></div>
                 </form>
 
                 <p class="mt-6 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
@@ -107,6 +115,51 @@
             passwordInput.type = isPassword ? 'text' : 'password';
             passwordToggle.setAttribute('aria-pressed', String(isPassword));
             passwordToggle.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lockoutTime = <?= $lockout_time ?? 0 ?>;
+            const submitButton = document.getElementById('submit-button');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const countdownTimer = document.getElementById('countdown-timer');
+
+            if (lockoutTime > 0) {
+                let remainingTime = lockoutTime;
+
+                // Désactiver le formulaire
+                submitButton.disabled = true;
+                emailInput.disabled = true;
+                passwordInput.disabled = true;
+
+                // Mettre à jour le minuteur toutes les secondes
+                const interval = setInterval(() => {
+                    remainingTime--;
+
+                    if (remainingTime <= 0) {
+                        clearInterval(interval);
+                        countdownTimer.textContent = '';
+                        submitButton.disabled = false;
+                        emailInput.disabled = false;
+                        passwordInput.disabled = false;
+                    } else {
+                        const minutes = Math.floor(remainingTime / 60);
+                        const seconds = remainingTime % 60;
+                        let message = 'Veuillez patienter ';
+                        if (minutes > 0) {
+                            message += `${minutes} minute${minutes > 1 ? 's' : ''}`;
+                        }
+                        if (seconds > 0) {
+                            if (minutes > 0) {
+                                message += ' et ';
+                            }
+                            message += `${seconds} seconde${seconds > 1 ? 's' : ''}`;
+                        }
+                        countdownTimer.textContent = message + ' avant de réessayer.';
+                    }
+                }, 1000);
+            }
         });
     </script>
 </body>

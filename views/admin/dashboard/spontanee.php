@@ -45,10 +45,7 @@ $colors = [
                 <p class="mt-2 text-sm text-slate-500">Découvrez les profils qui souhaitent rejoindre le Cabinet SFID.</p>
             </div>
             <span class="w-max rounded-xl bg-violet-100 px-4 py-2.5 text-sm font-bold text-violet-700">
-                <?= sprintf(
-                    '%d',
-                    ($totalCandidatures ?? 0),
-                ) ?> profil(s) reçu(s)
+                <?= sprintf('%d', $totalCandidatures ?? 0) ?> profil(s) reçu(s)
             </span>
         </div>
 
@@ -123,7 +120,11 @@ $colors = [
                         <!-- Footer de la carte -->
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                             <span class="text-xs text-slate-400">
-                                Reçue le <?= $dateCandidature ?>
+                                Reçue le <?= htmlspecialchars(
+                                    $dateCandidature,
+                                    ENT_QUOTES,
+                                    'UTF-8',
+                                ) ?>
                             </span>
                             <a href="index.php?page=admin-candidature-detail&id=<?= $item[
                                 'id'
